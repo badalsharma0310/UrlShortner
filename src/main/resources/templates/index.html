@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>URL Shortener</title>
+
+    <style>
+
+        body{
+        font-family:Arial;
+        text-align:center;
+        margin-top:100px;
+        }
+
+        input{
+        padding:10px;
+        margin:10px;
+        width:300px;
+        }
+
+        button{
+        padding:10px 20px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<h2>URL Shortener</h2>
+
+<form action="/shorten" method="post">
+
+    <input type="text" name="originalUrl" placeholder="Enter Long URL" required>
+
+    <br>
+
+    <input type="text" name="customAlias" placeholder="Custom Alias (optional)">
+
+    <br>
+
+    <button type="submit">Shorten URL</button>
+
+</form>
+
+</body>
+
+</html>

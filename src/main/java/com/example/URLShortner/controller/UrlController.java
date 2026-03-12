@@ -1,0 +1,38 @@
+package com.example.URLShortner.controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.example.URLShortner.service.UrlService;
+
+import java.net.URI;
+
+@Controller
+public class UrlController {
+    @Autowired
+    private UrlService service;
+    @GetMapping("/")
+    public String home(){
+        return "index";
+    }
+    @PostMapping("/shorten")
+    public String shorten(@RequestParam String originalUrl, @RequestParam(required = false) String customAlias, Model model){
+        String code=service.shortenUrl(originalUrl,customAlias);
+        String shortUrl="http://localhost:8080/"+ code;
+        model.addAttribute("shortUrl",shortUrl);
+        return "result";
+
+    }
+    @GetMapping("/{code}")
+    public ResponseEntity<?> redirect(@PathVariable String code){
+        String url=service.getOriginalUrl(code);
+
+        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
+    }
+}
