@@ -29,7 +29,7 @@ public class UrlController {
         return "result";
 
     }
-    @GetMapping("/{code}")
+    @GetMapping("/{code:[a-zA-Z0-9]+}")
     public ResponseEntity<?> redirect(@PathVariable String code){
         String url=service.getOriginalUrl(code);
 

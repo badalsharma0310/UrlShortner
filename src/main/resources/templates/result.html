@@ -1,17 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
-    <title>Short URL</title>
+    <meta charset="UTF-8">
+    <title>Your Short URL</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+    <style>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            color: white;
+            width: 400px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .url-box {
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            word-break: break-all;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            background: #222;
+            color: white;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: black;
+            transform: scale(1.05);
+        }
+
+        a {
+            display: block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+
+    </style>
+
 </head>
 
-<body style="text-align:center;margin-top:100px;font-family:Arial">
+<body>
 
-<h2>Your Short URL</h2>
+<div class="container">
 
-<p th:text="${shortUrl}"></p>
+    <h2>🎉 Your Short URL</h2>
 
-<a href="/">Shorten another URL</a>
+    <div class="url-box" id="shortUrl" th:text="${shortUrl}"></div>
+
+    <button onclick="copyLink()">📋 Copy Link</button>
+
+    <a href="/">⬅ Shorten another URL</a>
+
+</div>
+
+<script>
+    function copyLink() {
+        const text = document.getElementById("shortUrl").innerText;
+        navigator.clipboard.writeText(text);
+        alert("Copied to clipboard!");
+    }
+</script>
 
 </body>
 
