@@ -103,9 +103,10 @@
     <h2>🔗 URL Shortener</h2>
     <p>Shorten your long URLs in seconds</p>
 
-    <form action="/shorten" method="post">
+    <form action="/shorten" method="post" id="urlForm">
 
-        <input type="text" name="originalUrl" placeholder="Enter Long URL" required>
+        <!-- ✅ FIX: type=url -->
+        <input type="url" name="originalUrl" placeholder="Enter Long URL" required>
 
         <input type="text" id="alias" name="customAlias" placeholder="Custom Alias (min 3 chars)">
 
@@ -125,6 +126,7 @@
     const aliasInput = document.getElementById("alias");
     const statusText = document.getElementById("aliasStatus");
     const submitBtn = document.getElementById("submitBtn");
+    const form = document.getElementById("urlForm");
 
     let timeout = null;
 
@@ -143,7 +145,8 @@
         // debounce (500ms delay)
         timeout = setTimeout(async () => {
 
-            let res = await fetch(`/check-alias?alias=${alias}`);
+            // ✅ FIX: encodeURIComponent
+            let res = await fetch(`/check-alias?alias=${encodeURIComponent(alias)}`);
             let result = await res.text();
 
             if(result === "too_short"){
@@ -158,12 +161,18 @@
             }
             else{
                 statusText.innerText = "Alias available";
-                statusText.style.color = "red";
+                statusText.style.color = "lightgreen"; // ✅ FIX
                 submitBtn.disabled = false;
             }
 
         }, 500);
 
+    });
+
+    // ✅ FIX: prevent double submit
+    form.addEventListener("submit", () => {
+        submitBtn.disabled = true;
+        submitBtn.innerText = "Processing...";
     });
 </script>
 

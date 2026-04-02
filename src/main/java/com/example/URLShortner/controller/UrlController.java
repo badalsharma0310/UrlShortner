@@ -5,36 +5,51 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.*;
 import com.example.URLShortner.service.UrlService;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 
 @Controller
 public class UrlController {
+
     @Autowired
     private UrlService service;
-    @GetMapping("/")
-    public String home(){
-        return "index";
-    }
-    @PostMapping("/shorten")
-    public String shorten(@RequestParam String originalUrl, @RequestParam(required = false) String customAlias, Model model){
-        String code=service.shortenUrl(originalUrl,customAlias);
-        String shortUrl="http://localhost:8080/"+ code;
-        model.addAttribute("shortUrl",shortUrl);
-        return "result";
 
+    // ❗ REMOVE THIS if using static/index.html
+    // @GetMapping("/")
+    // public String home(){
+    //     return "index";
+    // }
+
+    @PostMapping("/shorten")
+    public String shorten(@RequestParam String originalUrl,
+                          @RequestParam(required = false) String customAlias,
+                          Model model){
+
+        String code = service.shortenUrl(originalUrl, customAlias);
+
+        // ✅ FIX: dynamic URL (no localhost)
+        String shortUrl = ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path("/" + code)
+                .toUriString();
+
+        model.addAttribute("shortUrl", shortUrl);
+
+        return "result";
     }
+
     @GetMapping("/{code:[a-zA-Z0-9]+}")
     public ResponseEntity<?> redirect(@PathVariable String code){
-        String url=service.getOriginalUrl(code);
+        String url = service.getOriginalUrl(code);
 
-        return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create(url))
+                .build();
     }
+
     @GetMapping("/check-alias")
     public ResponseEntity<?> checkAlias(@RequestParam String alias){
 
@@ -43,10 +58,6 @@ public class UrlController {
         }
 
         boolean exists = service.isAliasExists(alias);
-        if(exists){
-            return ResponseEntity.ok("taken");
-        } else {
-            return ResponseEntity.ok("available");
-        }
+        return ResponseEntity.ok(exists ? "taken" : "available");
     }
 }
