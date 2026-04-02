@@ -13,7 +13,7 @@ public class UrlMapping {
     private String originalUrl;
 
     private String shortCode;
-
+    @Column(unique = true)
     private String customAlias;
 
     private int clickCount;

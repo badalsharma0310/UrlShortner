@@ -11,5 +11,6 @@ public interface UrlRepository extends JpaRepository<UrlMapping, Long> {
 
     Optional<UrlMapping> findByShortCode(String shortCode);
 
+
     Optional<UrlMapping> findByCustomAlias(String customAlias);
 }

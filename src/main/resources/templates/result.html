@@ -34,7 +34,13 @@
             backdrop-filter: blur(15px);
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
             color: white;
-            width: 400px;
+            width: 420px;
+            animation: fadeIn 0.6s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0; transform: translateY(20px);}
+            to {opacity: 1; transform: translateY(0);}
         }
 
         h2 {
@@ -42,16 +48,27 @@
         }
 
         .url-box {
-            background: rgba(0,0,0,0.2);
+            background: rgba(0,0,0,0.25);
             padding: 15px;
             border-radius: 10px;
             word-break: break-all;
             margin-bottom: 20px;
             font-weight: 500;
+            transition: 0.3s;
+        }
+
+        .url-box:hover {
+            background: rgba(0,0,0,0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
         }
 
         button {
-            padding: 10px 20px;
+            padding: 10px 15px;
             border: none;
             border-radius: 10px;
             background: #222;
@@ -61,8 +78,26 @@
         }
 
         button:hover {
-            background: black;
             transform: scale(1.05);
+        }
+
+        .open-btn {
+            background: #007bff;
+        }
+
+        .open-btn:hover {
+            background: #0056b3;
+        }
+
+        .toast {
+            margin-top: 15px;
+            font-size: 14px;
+            opacity: 0;
+            transition: 0.3s;
+        }
+
+        .toast.show {
+            opacity: 1;
         }
 
         a {
@@ -90,7 +125,12 @@
 
     <div class="url-box" id="shortUrl" th:text="${shortUrl}"></div>
 
-    <button onclick="copyLink()">📋 Copy Link</button>
+    <div class="btn-group">
+        <button onclick="copyLink()">📋 Copy</button>
+        <button class="open-btn" onclick="openLink()">🔗 Open</button>
+    </div>
+
+    <div id="toast" class="toast">✅ Copied to clipboard!</div>
 
     <a href="/">⬅ Shorten another URL</a>
 
@@ -100,7 +140,18 @@
     function copyLink() {
         const text = document.getElementById("shortUrl").innerText;
         navigator.clipboard.writeText(text);
-        alert("Copied to clipboard!");
+
+        const toast = document.getElementById("toast");
+        toast.classList.add("show");
+
+        setTimeout(() => {
+            toast.classList.remove("show");
+        }, 2000);
+    }
+
+    function openLink() {
+        const url = document.getElementById("shortUrl").innerText;
+        window.open(url, "_blank");
     }
 </script>
 

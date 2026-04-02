@@ -9,7 +9,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
 
     <style>
-
         * {
             margin: 0;
             padding: 0;
@@ -57,10 +56,6 @@
             font-size: 14px;
         }
 
-        input::placeholder {
-            color: #666;
-        }
-
         button {
             width: 100%;
             padding: 12px;
@@ -79,6 +74,19 @@
             box-shadow: 0 5px 20px rgba(0,0,0,0.3);
         }
 
+        button:disabled {
+            background: grey;
+            cursor: not-allowed;
+        }
+
+        .status {
+            font-size: 13px;
+            text-align: left;
+            margin-top: -5px;
+            margin-bottom: 10px;
+            height: 16px;
+        }
+
         .footer {
             margin-top: 20px;
             font-size: 12px;
@@ -86,7 +94,6 @@
         }
 
     </style>
-
 </head>
 
 <body>
@@ -100,9 +107,11 @@
 
         <input type="text" name="originalUrl" placeholder="Enter Long URL" required>
 
-        <input type="text" name="customAlias" placeholder="Custom Alias (optional)">
+        <input type="text" id="alias" name="customAlias" placeholder="Custom Alias (min 3 chars)">
 
-        <button type="submit">Shorten URL 🚀</button>
+        <div id="aliasStatus" class="status"></div>
+
+        <button type="submit" id="submitBtn">Shorten URL 🚀</button>
 
     </form>
 
@@ -111,6 +120,52 @@
     </div>
 
 </div>
+
+<script>
+    const aliasInput = document.getElementById("alias");
+    const statusText = document.getElementById("aliasStatus");
+    const submitBtn = document.getElementById("submitBtn");
+
+    let timeout = null;
+
+    aliasInput.addEventListener("input", () => {
+
+        clearTimeout(timeout);
+
+        let alias = aliasInput.value;
+
+        if(alias.length === 0){
+            statusText.innerText = "";
+            submitBtn.disabled = false;
+            return;
+        }
+
+        // debounce (500ms delay)
+        timeout = setTimeout(async () => {
+
+            let res = await fetch(`/check-alias?alias=${alias}`);
+            let result = await res.text();
+
+            if(result === "too_short"){
+                statusText.innerText = "Minimum 3 characters required";
+                statusText.style.color = "red";
+                submitBtn.disabled = true;
+            }
+            else if(result === "taken"){
+                statusText.innerText = "Alias already taken";
+                statusText.style.color = "red";
+                submitBtn.disabled = true;
+            }
+            else{
+                statusText.innerText = "Alias available";
+                statusText.style.color = "red";
+                submitBtn.disabled = false;
+            }
+
+        }, 500);
+
+    });
+</script>
 
 </body>
 </html>

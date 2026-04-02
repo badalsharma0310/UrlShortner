@@ -18,17 +18,27 @@ public class UrlService {
         UrlMapping mapping=new UrlMapping();
         mapping.setOriginalUrl(originalUrl);
         //Alias provided
-        if(customAlias!=null && !customAlias.isEmpty()){
+        if(customAlias != null && !customAlias.isBlank()){
+
+            if(customAlias.length() < 3){
+                throw new RuntimeException("Alias must be at least 3 characters");
+            }
+
+            if(repository.findByCustomAlias(customAlias).isPresent()){
+                throw new RuntimeException("Alias already taken");
+            }
 
             mapping.setCustomAlias(customAlias);
+            mapping.setShortCode(customAlias); // same use kar le
             repository.save(mapping);
+
             return customAlias;
         }
 
         //Alias not provided
         repository.save(mapping);
 
-        String shortcode=Base62Encoder.encode(mapping.getId());
+        String shortcode=Base62Encoder.encode(5);
 
         mapping.setShortCode(shortcode);
 
@@ -50,5 +60,7 @@ public class UrlService {
        repository.save(mapping);
        return mapping.getOriginalUrl();
     }
-
+    public boolean isAliasExists(String alias){
+        return repository.findByCustomAlias(alias).isPresent();
+    }
 }

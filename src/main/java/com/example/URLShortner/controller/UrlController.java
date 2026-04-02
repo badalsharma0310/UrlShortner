@@ -35,4 +35,18 @@ public class UrlController {
 
         return ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).build();
     }
+    @GetMapping("/check-alias")
+    public ResponseEntity<?> checkAlias(@RequestParam String alias){
+
+        if(alias.length() < 3){
+            return ResponseEntity.ok("too_short");
+        }
+
+        boolean exists = service.isAliasExists(alias);
+        if(exists){
+            return ResponseEntity.ok("taken");
+        } else {
+            return ResponseEntity.ok("available");
+        }
+    }
 }
